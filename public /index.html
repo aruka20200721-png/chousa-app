@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173E84">
+<title>資金調査プラットフォーム</title>
+<style>
+  :root {
+    --c-light: #4AA1E1; --c-dark: #173E84;
+    --bg-base: #F4F8FC; --border: #D8E6F3;
+    --text-main: #1E293B; --text-sub: #64748B;
+    --danger: #b91c1c; --danger-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg-base); color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    font-size: 14px; line-height: 1.55; overflow-x: hidden; min-height: 100vh;
+  }
+  button { font: inherit; cursor: pointer; min-height: 42px; border: 0; border-radius: 8px; font-weight: bold; transition: transform .1s; }
+  button:active { transform: scale(.98); }
+  input, select {
+    font-family: inherit; font-size: 16px; width: 100%; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 8px; background: white; color: var(--text-main);
+    -webkit-appearance: none; appearance: none;
+  }
+  input:focus, select:focus { outline: 2px solid var(--c-light); border-color: var(--c-dark); }
+
+  .landing { min-height: 100vh; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+  .landing-header { background: linear-gradient(135deg, var(--c-light), var(--c-dark)); color: white; padding: 24px 18px 32px; text-align: center; user-select: none; -webkit-user-select: none; }
+  .fsa { margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #ffffff44; }
+  .fsa-jp { font-size: 15px; font-weight: bold; letter-spacing: .18em; }
+  .fsa-en { font-size: 9px; opacity: .9; letter-spacing: .04em; margin-top: 2px; }
+  .landing-header h1 { margin: 0 0 16px; font-size: 16px; font-weight: bold; line-height: 1.4; }
+  .inv-number { background: #ffffff22; border: 1px solid #ffffff66; border-radius: 999px; padding: 6px 14px; display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+  .inv-number .label { font-size: 10px; font-weight: bold; opacity: .95; letter-spacing: .05em; }
+  .inv-number .num { font-size: 16px; font-weight: bold; letter-spacing: .1em; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; line-height: 1; }
+  .landing-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 22px 20px; flex-direction: column; gap: 20px; }
+  .landing-body button { background: var(--c-dark); color: white; padding: 12px 32px; font-size: 15px; width: 100%; max-width: 280px; min-height: 46px; box-shadow: 0 3px 10px #173E8455; }
+  
+  .admin-btn-wrap { padding: 0 20px calc(30px + env(safe-area-inset-bottom)); text-align: center; }
+  .admin-btn { display: inline-block; background: transparent; color: var(--c-dark); border: 1px solid var(--c-dark); width: 100%; max-width: 280px; font-size: 14px; font-weight: bold; padding: 10px; }
+
+  .login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
+  .login-box { background: white; border-radius: 14px; padding: 22px 18px; width: 100%; max-width: 340px; box-shadow: 0 3px 16px #173E8415; }
+  .login-box h2 { margin: 0 0 14px; font-size: 15px; color: var(--c-dark); text-align: center; }
+  .login-box input { margin-bottom: 10px; }
+  .login-box button { width: 100%; margin-top: 6px; }
+  .primary { background: var(--c-dark); color: white; }
+  .secondary { background: #E8F1F9; color: var(--c-dark); border: 1px solid var(--border); }
+  .msg { color: var(--danger); font-size: 12px; text-align: center; min-height: 1.2em; margin: 4px 0; }
+
+  .app-header { display: grid; grid-template-columns: 40px 1fr 56px; align-items: center; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; background: white; border-bottom: 1px solid var(--border); user-select: none; -webkit-user-select: none; position: sticky; top: 0; z-index: 10; }
+  .app-header h1 { margin: 0; font-size: 14px; color: var(--c-dark); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .back { background: none; border: 0; font-size: 24px; color: var(--c-dark); width: 40px; height: 40px; min-height: 40px; border-radius: 50%; padding: 0; }
+  .back:active { background: #E8F1F9; }
+  .tap-zone { min-height: 40px; }
+
+  .app-main { max-width: 480px; margin: auto; padding: 12px 12px calc(20px + env(safe-area-inset-bottom)); }
+  .card { background: white; border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 3px 14px #173E8410; }
+  .card h2 { margin: 0 0 10px; font-size: 14px; color: var(--c-dark); }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+  .row:last-child { border-bottom: 0; }
+  .row .k { color: var(--text-sub); flex-shrink: 0; }
+  .row .v { font-weight: bold; text-align: right; word-break: break-all; }
+  #amount { font-size: 24px; font-weight: bold; color: var(--c-dark); text-align: center; padding: 4px 0; line-height: 1.3; }
+  label { display: block; margin: 10px 0 5px; font-size: 12px; font-weight: bold; color: var(--c-dark); }
+  .app-main button { width: 100%; margin-top: 8px; padding: 10px; font-size: 13px; }
+  #message { font-size: 12px; color: var(--danger); min-height: 1.2em; margin: 0 0 6px; }
+
+  .inv-idle-text { font-size: 13px; color: var(--text-sub); }
+  .inv-badge { display: inline-block; font-size: 11px; font-weight: bold; padding: 2px 10px; border-radius: 999px; background: #E8F1F9; color: var(--c-dark); }
+  .inv-gauge-track { margin-top: 10px; height: 12px; background: #E8F1F9; border-radius: 999px; overflow: hidden; }
+  .inv-gauge-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--c-light), var(--c-dark)); border-radius: 999px; transition: width .5s linear; }
+  .inv-gauge-ticks { display: flex; justify-content: space-between; font-size: 9px; color: #94a3b8; margin-top: 3px; font-weight: bold; }
+  .inv-remaining { font-size: 15px; font-weight: bold; color: var(--c-dark); margin-top: 8px; }
+  .inv-time { font-size: 11px; color: var(--text-sub); margin-top: 3px; }
+  .inv-note { font-size: 11px; color: #334155; margin-top: 10px; padding: 8px 10px; background: #F8FBFE; border-left: 3px solid var(--c-light); border-radius: 4px; line-height: 1.6; }
+
+  .history-head { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--border); }
+  .history-head h3 { margin: 0 0 10px; font-size: 13px; color: var(--c-dark); }
+  .history-item { display: flex; flex-direction: column; gap: 4px; padding: 10px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+  .history-item:last-child { border-bottom: 0; }
+  .history-main { display: flex; justify-content: space-between; align-items: baseline; }
+  .history-item .bank-name { color: var(--text-main); font-weight: bold; word-break: break-all; }
+  .history-item .amt { font-weight: bold; color: var(--c-dark); white-space: nowrap; }
+  .history-item .date { font-size: 11px; color: var(--text-sub); }
+  .history-actions { display: flex; gap: 6px; margin-top: 4px; }
+  .history-actions button { width: auto; min-height: 28px; padding: 2px 10px; margin: 0; font-size: 11px; }
+  .btn-edit { background: #E8F1F9; color: var(--c-dark); }
+  .btn-del { background: var(--danger-bg); color: var(--danger); }
+  .empty { color: #94a3b8; font-size: 12px; text-align: center; padding: 10px 0; }
+
+  .admin-bar { display: flex; gap: 6px; margin-bottom: 10px; }
+  .admin-bar select { flex: 1; padding: 8px 10px; font-size: 14px; }
+  .admin-bar button { width: auto; margin: 0; padding: 8px 12px; white-space: nowrap; font-size: 12px; }
+
+  .issued-msg { display: none; background: #E8F1F9; border: 2px solid var(--c-light); border-radius: 10px; padding: 12px; margin-bottom: 12px; text-align: center; }
+  .issued-msg .title { font-size: 12px; color: var(--c-dark); font-weight: bold; }
+  .issued-msg .id { font-size: 24px; color: var(--c-dark); font-weight: bold; letter-spacing: 2px; margin: 4px 0; font-family: monospace; }
+  .issued-msg .desc { font-size: 11px; color: var(--text-sub); }
+
+  .list-item {
+    display: flex; justify-content: space-between; align-items: center;
+    background: white; padding: 14px; border-radius: 12px; margin-bottom: 8px;
+    box-shadow: 0 2px 8px #173E840D; cursor: pointer; border: 1px solid transparent;
+  }
+  .list-item:active { border-color: var(--c-light); }
+  .list-item .info { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow: hidden; }
+  .list-item .id-text { font-size: 12px; color: var(--text-sub); }
+  .list-item .name-text { font-size: 14px; font-weight: bold; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list-item .amount-text { font-size: 16px; font-weight: bold; color: var(--c-dark); text-align: right; }
+  .list-item .amount-label { font-size: 10px; color: var(--text-sub); text-align: right; }
+  .list-item .del-btn {
+    width: auto; min-height: 30px; padding: 4px 10px; margin: 0;
+    background: var(--danger-bg); color: var(--danger); font-size: 11px; border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div id="page-landing" class="landing">
+  <div class="landing-header">
+    <div class="fsa">
+      <div class="fsa-jp">金融庁</div>
+      <div class="fsa-en">Financial Services Agency</div>
+    </div>
+    <h1>資金調査プラットフォーム</h1>
+    <div class="inv-number">
+      <span class="label">事件番号</span>
+      <span class="num">468</span>
+    </div>
+  </div>
+  <div class="landing-body">
+    <button id="go-login" class="primary">調査申請</button>
+  </div>
+  <div class="admin-btn-wrap">
+    <button id="go-admin-login" class="admin-btn">管理者ログイン</button>
+  </div>
+</div>
+
+<div id="page-admin-login" class="login-page" hidden>
+  <div class="login-box">
+    <h2>管理者ログイン</h2>
+    <input id="admin-pw-input" type="password" inputmode="numeric" placeholder="パスワードを入力" autocomplete="off">
+    <p id="admin-pw-msg" class="msg"></p>
+    <button id="admin-pw-ok" class="primary">ログイン</button>
+    <button id="admin-pw-cancel" class="secondary">戻る</button>
+  </div>
+</div>
+
+<div id="page-login" class="login-page" hidden>
+  <div class="login-box">
+    <h2>資金調査管理番号</h2>
+    <input id="login-id" inputmode="numeric" placeholder="管理番号を入力" autocomplete="off">
+    <p id="login-msg" class="msg"></p>
+    <button id="login-btn" class="primary">ログイン</button>
+    <button id="login-back" class="secondary">戻る</button>
+  </div>
+</div>
+
+<div id="page-admin-list" hidden>
+  <header class="app-header">
+    <div style="width: 40px;"></div>
+    <h1>顧客一覧</h1>
+    <button class="back" id="admin-list-logout" style="font-size: 12px; width: auto; padding: 0 10px; color: var(--danger);">ログアウト</button>
+  </header>
+  <main class="app-main">
+    <div class="admin-bar">
+      <button id="new-customer-list" class="primary" style="width: 100%;">新規顧客を発行</button>
+    </div>
+    <div id="issued-msg-list" class="issued-msg">
+      <div class="title">新しい管理番号を発行しました</div>
+      <div id="issued-id-text-list" class="id">----</div>
+      <div class="desc">この番号をお客様に伝えてください</div>
+    </div>
+    <div id="admin-list-container"></div>
+  </main>
+</div>
+
+<div id="page-app" hidden>
+  <header class="app-header">
+    <button class="back" id="app-back">‹</button>
+    <h1>資金調査申請口座</h1>
+    <div class="tap-zone"></div>
+  </header>
+  <main class="app-main">
+    <p id="message"></p>
+
+    <div class="admin-bar" id="admin-bar" hidden>
+      <select id="customer-select"></select>
+      <button id="new-customer" class="primary">新規発行</button>
+    </div>
+
+    <div class="card">
+      <h2>資金調査金額</h2>
+      <div id="amount">—</div>
+      <div id="edit-amount-wrap" hidden>
+        <label>金額（円）</label>
+        <input id="edit-amount" type="number" min="0" max="999999999" inputmode="numeric">
+        <button id="save-amount" class="primary">保存</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>資金調査専用振込口座</h2>
+      <div class="row"><span class="k">銀行名</span><span class="v" id="bank">—</span></div>
+      <div class="row"><span class="k">支店名</span><span class="v" id="branch">—</span></div>
+      <div class="row"><span class="k">口座番号</span><span class="v" id="account">—</span></div>
+      <div class="row"><span class="k">口座名義</span><span class="v" id="holder">—</span></div>
+      <div id="edit-account-wrap" hidden>
+        <label>銀行名</label><input id="edit-bank">
+        <label>支店名</label><input id="edit-branch">
+        <label>口座番号</label><input id="edit-account" inputmode="numeric">
+        <label>口座名義</label><input id="edit-holder">
+        <button id="save-account" class="primary">保存</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>調査状況確認</h2>
+      <div id="status-idle" class="inv-idle-text">未開始</div>
+      <div id="status-running" hidden>
+        <span class="inv-badge">調査中</span>
+        <div class="inv-gauge-track"><div id="status-bar" class="inv-gauge-fill"></div></div>
+        <div class="inv-gauge-ticks"><span>0h</span><span>18h</span><span>36h</span><span>54h</span><span>72h</span></div>
+        <div id="status-remaining" class="inv-remaining">—</div>
+        <div id="status-time" class="inv-time"></div>
+        <div class="inv-note">調査完了後、調査資金につきましては、遅くとも金融機関の三日営業日までに返金いたします。</div>
+      </div>
+      <div id="status-done" hidden>
+        <span class="inv-badge">完了</span>
+        <div class="inv-gauge-track"><div class="inv-gauge-fill" style="width:100%"></div></div>
+        <div class="inv-gauge-ticks"><span>0h</span><span>18h</span><span>36h</span><span>54h</span><span>72h</span></div>
+        <div class="inv-note">調査完了後、調査資金につきましては、遅くとも金融機関の三日営業日までに返金いたします。</div>
+      </div>
+      <button id="inv-start" class="primary" hidden>資金調査を開始</button>
+
+      <div class="history-head">
+        <h3>振込完了履歴</h3>
+        <div id="history-list"></div>
+        <form id="history-form" style="margin-top:8px;">
+          <label>銀行口座</label>
+          <input id="history-bank" maxlength="80" required>
+          <label>振込完了金額（円）</label>
+          <input id="history-amount" type="number" min="0" max="999999999" inputmode="numeric" required>
+          <button type="submit" class="primary">追加</button>
+        </form>
+      </div>
+    </div>
+    
+    <div id="admin-delete-wrap" hidden style="margin-top: 20px; margin-bottom: 20px;">
+      <button id="delete-current-customer" style="background: var(--danger); color: white;">この顧客の情報をすべて削除する</button>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  var DURATION = 3 * 24 * 60 * 60 * 1000;
+  var DELETE_PASS = "5555";
+  var state = {
+    isAdmin: false,
+    viewingId: null,
+    customer: null,
+    customersList: null
+  };
+  var yen = new Intl.NumberFormat("ja-JP", { style: "currency", currency: "JPY", maximumFractionDigits: 0 });
+
+  function $(id) { return document.getElementById(id); }
+
+  function api(url, method, body) {
+    return fetch(url, {
+      method: method || "GET",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: body !== undefined ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (!r.ok) throw new Error(data.error || ("通信エラー (" + r.status + ")"));
+        return data;
+      });
+    });
+  }
+
+  function msg(t) { $("message").textContent = t || ""; }
+  function showPage(name) {
+    $("page-landing").hidden = name !== "landing";
+    $("page-admin-login").hidden = name !== "admin-login";
+    $("page-login").hidden = name !== "login";
+    $("page-admin-list").hidden = name !== "admin-list";
+    $("page-app").hidden = name !== "app";
+    window.scrollTo(0, 0);
+  }
+
+  function fmtDate(ts) {
+    if (!ts) return "";
+    var d = new Date(ts);
+    var pad = function(n){ return String(n).padStart(2,"0"); };
+    return d.getFullYear() + "/" + pad(d.getMonth()+1) + "/" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+
+  $("go-admin-login").addEventListener("click", function () {
+    $("admin-pw-input").value = "";
+    $("admin-pw-msg").textContent = "";
+    showPage("admin-login");
+    setTimeout(function() { $("admin-pw-input").focus(); }, 100);
+  });
+
+  $("admin-pw-cancel").addEventListener("click", function () { showPage("landing"); });
+
+  $("admin-pw-input").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") $("admin-pw-ok").click();
+  });
+
+  $("admin-pw-ok").addEventListener("click", function () {
+    var pw = $("admin-pw-input").value;
+    if (!pw) { $("admin-pw-msg").textContent = "パスワードを入力してください"; return; }
+    
+    $("admin-pw-msg").textContent = "確認中...";
+    $("admin-pw-ok").disabled = true;
+
+    api("/api/admin/login", "POST", { password: pw }).then(function () {
+      $("admin-pw-ok").disabled = false;
+      state.isAdmin = true;
+      return loadAdminCustomers().then(function () { showPage("admin-list"); });
+    }).catch(function (e) {
+      $("admin-pw-ok").disabled = false;
+      $("admin-pw-msg").textContent = e.message;
+    });
+  });
+
+  function renderAdminList() {
+    var container = $("admin-list-container");
+    container.innerHTML = "";
+    if (!state.customersList || Object.keys(state.customersList).length === 0) {
+      var empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "顧客が登録されていません";
+      container.appendChild(empty);
+      return;
+    }
+
+    Object.keys(state.customersList).forEach(function (id) {
+      var c = state.customersList[id];
+      var total = (c.history || []).reduce(function (sum, h) { return sum + h.amount; }, 0);
+
+      var item = document.createElement("div");
+      item.className = "list-item";
+      
+      var info = document.createElement("div");
+      info.className = "info";
+      var idText = document.createElement("div");
+      idText.className = "id-text"; idText.textContent = "管理番号: " + id;
+      var nameText = document.createElement("div");
+      nameText.className = "name-text"; nameText.textContent = c.holder;
+      info.appendChild(idText);
+      info.appendChild(nameText);
+      
+      var amtBox = document.createElement("div");
+      var amtLabel = document.createElement("div");
+      amtLabel.className = "amount-label"; amtLabel.textContent = "振込完了合計";
+      var amtText = document.createElement("div");
+      amtText.className = "amount-text"; amtText.textContent = yen.format(total);
+      amtBox.appendChild(amtLabel);
+      amtBox.appendChild(amtText);
+
+      var delBtn = document.createElement("button");
+      delBtn.className = "del-btn";
+      delBtn.textContent = "削除";
+      delBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var pw = window.prompt("削除パスワード（5555）を入力してください");
+        if (pw === null) return;
+        if (pw !== DELETE_PASS) { alert("パスワードが違います"); return; }
+        
+        if (window.confirm("管理番号 " + id + " (" + c.holder + ") の情報を削除しますか？\nこの操作は取り消せません。")) {
+          api("/api/admin/customers/" + encodeURIComponent(id), "DELETE", { password: pw }).then(function () {
+            if (state.viewingId === id) {
+              state.viewingId = null;
+              state.customer = null;
+            }
+            return loadAdminCustomers();
+          }).catch(function (err) {
+            alert(err.message);
+          });
+        }
+      });
+
+      var rightWrap = document.createElement("div");
+      rightWrap.style.display = "flex";
+      rightWrap.style.alignItems = "center";
+      rightWrap.style.gap = "12px";
+      rightWrap.appendChild(amtBox);
+      rightWrap.appendChild(delBtn);
+
+      item.appendChild(info);
+      item.appendChild(rightWrap);
+
+      item.addEventListener("click", function () {
+        state.viewingId = id;
+        api("/api/customer/" + encodeURIComponent(id)).then(function (r) {
+          state.customer = r.customer;
+          renderCustomer();
+          renderAdminControls();
+          showPage("app");
+        }).catch(function (e) { alert(e.message); });
+      });
+
+      container.appendChild(item);
+    });
+  }
+
+  function invState(c) {
+    if (!c || !c.startedAt) return { status: "idle" };
+    var end = c.startedAt + DURATION;
+    if (Date.now() >= end) return { status: "done", end: end };
+    return { status: "running", end: end, remaining: end - Date.now(), progress: (Date.now() - c.startedAt) / DURATION };
+  }
+  function fmt(ms) {
+    var s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    var p = [];
+    if (d) p.push(d + "日");
+    if (d || h) p.push(h + "時間");
+    p.push(m + "分");
+    if (!d) p.push(sec + "秒");
+    return p.join(" ");
+  }
+  function fmtTime(ms) {
+    var d = new Date(ms), pad = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "/" + pad(d.getMonth() + 1) + "/" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+
+  function renderCustomer() {
+    var c = state.customer;
+    if (!c) return;
+    $("amount").textContent = yen.format(c.amount);
+    $("bank").textContent = c.bank;
+    $("branch").textContent = c.branch;
+    $("account").textContent = c.account;
+    $("holder").textContent = c.holder;
+
+    var s = invState(c);
+    $("status-idle").hidden = s.status !== "idle";
+    $("status-running").hidden = s.status !== "running";
+    $("status-done").hidden = s.status !== "done";
+    if (s.status === "running") {
+      var pct = Math.min(100, Math.max(0, s.progress * 100));
+      $("status-bar").style.width = pct.toFixed(2) + "%";
+      $("status-remaining").textContent = "残り " + fmt(s.remaining);
+      $("status-time").textContent = "完了予定: " + fmtTime(s.end);
+    }
+
+    var list = $("history-list");
+    list.innerHTML = "";
+    if (c.history && c.history.length) {
+      c.history.forEach(function (h, i) {
+        var div = document.createElement("div");
+        div.className = "history-item";
+        
+        var main = document.createElement("div");
+        main.className = "history-main";
+        var bankName = document.createElement("span");
+        bankName.className = "bank-name"; 
+        bankName.textContent = h.bank || h.name || "（不明）";
+        var amt = document.createElement("span");
+        amt.className = "amt"; amt.textContent = yen.format(h.amount);
+        main.appendChild(bankName); main.appendChild(amt);
+        
+        var date = document.createElement("div");
+        date.className = "date";
+        date.textContent = h.date ? fmtDate(h.date) : "";
+        
+        div.appendChild(main);
+        if (h.date) div.appendChild(date);
+
+        if (state.isAdmin) {
+          var actions = document.createElement("div");
+          actions.className = "history-actions";
+          
+          var editBtn = document.createElement("button");
+          editBtn.className = "btn-edit"; editBtn.textContent = "編集";
+          editBtn.addEventListener("click", function () {
+            var newBank = window.prompt("銀行口座を入力してください", h.bank || h.name || "");
+            if (newBank === null) return;
+            var newAmtStr = window.prompt("振込完了金額を入力してください", String(h.amount));
+            if (newAmtStr === null) return;
+            var newAmt = Number(newAmtStr);
+            if (!Number.isSafeInteger(newAmt) || newAmt < 0 || newAmt > 999999999) {
+              alert("金額が正しくありません"); return;
+            }
+            api("/api/admin/customers/" + encodeURIComponent(state.viewingId) + "/history/" + i, "PUT", { bank: newBank.trim(), amount: newAmt })
+              .then(function (r) { state.customer = r.customer; renderCustomer(); })
+              .catch(function (e) { alert(e.message); });
+          });
+
+          var delBtn = document.createElement("button");
+          delBtn.className = "btn-del"; delBtn.textContent = "削除";
+          delBtn.addEventListener("click", function () {
+            var pw = window.prompt("削除パスワード（5555）を入力してください");
+            if (pw === null) return;
+            if (pw !== DELETE_PASS) { alert("パスワードが違います"); return; }
+            
+            api("/api/admin/customers/" + encodeURIComponent(state.viewingId) + "/history/" + i, "DELETE", { password: pw })
+              .then(function (r) { state.customer = r.customer; renderCustomer(); })
+              .catch(function (e) { alert(e.message); });
+          });
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+          div.appendChild(actions);
+        }
+        list.appendChild(div);
+      });
+    } else {
+      var empty = document.createElement("div");
+      empty.className = "empty"; empty.textContent = "振込完了履歴はありません";
+      list.appendChild(empty);
+    }
+  }
+
+  function renderAdminControls() {
+    $("admin-bar").hidden = !state.isAdmin;
+    $("edit-amount-wrap").hidden = !state.isAdmin;
+    $("edit-account-wrap").hidden = !state.isAdmin;
+    $("inv-start").hidden = !state.isAdmin || invState(state.customer).status !== "idle";
+    $("admin-delete-wrap").hidden = !state.isAdmin;
+    $("history-form").hidden = !state.isAdmin;
+
+    if (state.isAdmin && state.customersList) {
+      var sel = $("customer-select");
+      sel.innerHTML = "";
+      Object.keys(state.customersList).forEach(function (id) {
+        var opt = document.createElement("option");
+        opt.value = id; opt.textContent = id;
+        if (id === state.viewingId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      if (state.customer) {
+        $("edit-amount").value = state.customer.amount;
+        $("edit-bank").value = state.customer.bank;
+        $("edit-branch").value = state.customer.branch;
+        $("edit-account").value = state.customer.account;
+        $("edit-holder").value = state.customer.holder;
+      }
+    }
+  }
+
+  function loadAdminCustomers() {
+    return api("/api/admin/customers").then(function (r) {
+      state.customersList = r.customers;
+      renderAdminList();
+    });
+  }
+
+  api("/api/session").then(function (s) {
+    if (s.isAdmin) {
+      state.isAdmin = true;
+      return loadAdminCustomers().then(function () { showPage("admin-list"); });
+    } else if (s.customerId) {
+      state.viewingId = s.customerId;
+      return api("/api/customer/" + encodeURIComponent(s.customerId)).then(function (r) {
+        state.customer = r.customer;
+        renderCustomer(); renderAdminControls(); showPage("app");
+      });
+    } else {
+      showPage("landing");
+    }
+  }).catch(function () { showPage("landing"); });
+
+  $("go-login").addEventListener("click", function () {
+    $("login-id").value = "";
+    $("login-msg").textContent = "";
+    showPage("login");
+  });
+  $("login-back").addEventListener("click", function () { showPage("landing"); });
+
+  $("login-btn").addEventListener("click", function () {
+    var id = $("login-id").value.trim();
+    if (!id) { $("login-msg").textContent = "管理番号を入力してください"; return; }
+    api("/api/login", "POST", { id: id }).then(function () {
+      return api("/api/customer/" + encodeURIComponent(id)).then(function (r) {
+        state.isAdmin = false;
+        state.viewingId = id;
+        state.customer = r.customer;
+        renderCustomer(); renderAdminControls(); showPage("app");
+      });
+    }).catch(function (e) { $("login-msg").textContent = e.message; });
+  });
+
+  $("app-back").addEventListener("click", function () {
+    if (state.isAdmin) {
+      loadAdminCustomers().then(function () { showPage("admin-list"); });
+    } else {
+      api("/api/logout", "POST").finally(function () {
+        state.isAdmin = false; state.customer = null; state.viewingId = null; state.customersList = null;
+        showPage("landing");
+      });
+    }
+  });
+
+  $("customer-select").addEventListener("change", function () {
+    var id = this.value;
+    api("/api/customer/" + encodeURIComponent(id)).then(function (r) {
+      state.viewingId = id;
+      state.customer = r.customer;
+      renderCustomer(); renderAdminControls();
+    }).catch(function (e) { msg(e.message); });
+  });
+
+  $("new-customer-list").addEventListener("click", function () {
+    var name = window.prompt("相手の名前を入力してください");
+    if (name === null) return;
+    name = name.trim();
+    if (!name) { alert("名前を入力してください"); return; }
+    
+    api("/api/admin/customers", "POST", { holder: name }).then(function (r) {
+      $("issued-msg-list").style.display = "block";
+      $("issued-id-text-list").textContent = r.id;
+      return loadAdminCustomers();
+    }).catch(function (e) { alert(e.message); });
+  });
+
+  $("new-customer").addEventListener("click", function () {
+    var name = window.prompt("相手の名前を入力してください");
+    if (name === null) return;
+    name = name.trim();
+    if (!name) { alert("名前を入力してください"); return; }
+
+    api("/api/admin/customers", "POST", { holder: name }).then(function (r) {
+      alert("新しい管理番号を発行しました: " + r.id);
+      return loadAdminCustomers().then(function () {
+        state.viewingId = r.id;
+        return api("/api/customer/" + encodeURIComponent(r.id)).then(function (rr) {
+          state.customer = rr.customer;
+          renderCustomer(); renderAdminControls();
+        });
+      });
+    }).catch(function (e) { msg(e.message); });
+  });
+
+  $("save-amount").addEventListener("click", function () {
+    var v = Number($("edit-amount").value);
+    if (!Number.isSafeInteger(v) || v < 0 || v > 999999999) { msg("金額が正しくありません"); return; }
+    api("/api/admin/customers/" + encodeURIComponent(state.viewingId), "PUT", { amount: v })
+      .then(function (r) { state.customer = r.customer; msg(""); renderCustomer(); })
+      .catch(function (e) { msg(e.message); });
+  });
+
+  $("save-account").addEventListener("click", function () {
+    var body = {
+      bank: $("edit-bank").value.trim(),
+      branch: $("edit-branch").value.trim(),
+      account: $("edit-account").value.trim(),
+      holder: $("edit-holder").value.trim()
+    };
+    if (!body.bank || !body.branch || !body.account || !body.holder) { msg("すべて入力してください"); return; }
+    api("/api/admin/customers/" + encodeURIComponent(state.viewingId), "PUT", body)
+      .then(function (r) { state.customer = r.customer; msg(""); renderCustomer(); })
+      .catch(function (e) { msg(e.message); });
+  });
+
+  $("inv-start").addEventListener("click", function () {
+    api("/api/admin/customers/" + encodeURIComponent(state.viewingId) + "/start", "POST")
+      .then(function (r) { state.customer = r.customer; renderCustomer(); renderAdminControls(); })
+      .catch(function (e) { msg(e.message); });
+  });
+
+  $("history-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var bank = $("history-bank").value.trim();
+    var amt = Number($("history-amount").value);
+    if (!bank) { msg("銀行口座を入力してください"); return; }
+    if (!Number.isSafeInteger(amt) || amt < 0 || amt > 999999999) { msg("金額が正しくありません"); return; }
+    api("/api/customer/" + encodeURIComponent(state.viewingId) + "/history", "POST", { bank: bank, amount: amt })
+      .then(function (r) { state.customer = r.customer; $("history-form").reset(); msg(""); renderCustomer(); })
+      .catch(function (e) { msg(e.message); });
+  });
+
+  $("delete-current-customer").addEventListener("click", function () {
+    var pw = window.prompt("削除パスワード（5555）を入力してください");
+    if (pw === null) return;
+    if (pw !== DELETE_PASS) { alert("パスワードが違います"); return; }
+    
+    if (window.confirm("管理番号 " + state.viewingId + " (" + state.customer.holder + ") の情報を削除しますか？\nこの操作は取り消せません。")) {
+      api("/api/admin/customers/" + encodeURIComponent(state.viewingId), "DELETE", { password: pw }).then(function () {
+        state.viewingId = null;
+        state.customer = null;
+        return loadAdminCustomers().then(function () {
+          showPage("admin-list");
+        });
+      }).catch(function (e) { alert(e.message); });
+    }
+  });
+
+  $("admin-list-logout").addEventListener("click", function () {
+    api("/api/logout", "POST").finally(function () {
+      state.isAdmin = false; state.customer = null; state.viewingId = null; state.customersList = null;
+      showPage("landing");
+    });
+  });
+
+  setInterval(function () {
+    if ($("page-app").hidden) return;
+    if (document.hidden) return;
+    if (!state.customer) return;
+    renderCustomer();
+  }, 1000);
+})();
+</script>
+</body>
+</html>
