@@ -103,25 +103,19 @@
   .issued-msg .id { font-size: 24px; color: var(--c-dark); font-weight: bold; letter-spacing: 2px; margin: 4px 0; font-family: monospace; }
   .issued-msg .desc { font-size: 11px; color: var(--text-sub); }
 
-  .list-item {
-    display: flex; justify-content: space-between; align-items: center;
-    background: white; padding: 14px; border-radius: 12px; margin-bottom: 8px;
-    box-shadow: 0 2px 8px #173E840D; cursor: pointer; border: 1px solid transparent;
-  }
+  .list-item { display: flex; justify-content: space-between; align-items: center; background: white; padding: 14px; border-radius: 12px; margin-bottom: 8px; box-shadow: 0 2px 8px #173E840D; cursor: pointer; border: 1px solid transparent; }
   .list-item:active { border-color: var(--c-light); }
   .list-item .info { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow: hidden; }
   .list-item .id-text { font-size: 12px; color: var(--text-sub); }
   .list-item .name-text { font-size: 14px; font-weight: bold; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .list-item .amount-text { font-size: 16px; font-weight: bold; color: var(--c-dark); text-align: right; }
   .list-item .amount-label { font-size: 10px; color: var(--text-sub); text-align: right; }
-  .list-item .del-btn {
-    width: auto; min-height: 30px; padding: 4px 10px; margin: 0;
-    background: var(--danger-bg); color: var(--danger); font-size: 11px; border-radius: 6px;
-  }
+  .list-item .del-btn { width: auto; min-height: 30px; padding: 4px 10px; margin: 0; background: var(--danger-bg); color: var(--danger); font-size: 11px; border-radius: 6px; }
 </style>
 </head>
 <body>
 
+<!-- ランディング -->
 <div id="page-landing" class="landing">
   <div class="landing-header">
     <div class="fsa">
@@ -142,6 +136,7 @@
   </div>
 </div>
 
+<!-- 管理者ログイン画面 -->
 <div id="page-admin-login" class="login-page" hidden>
   <div class="login-box">
     <h2>管理者ログイン</h2>
@@ -152,6 +147,7 @@
   </div>
 </div>
 
+<!-- ログイン（お客様） -->
 <div id="page-login" class="login-page" hidden>
   <div class="login-box">
     <h2>資金調査管理番号</h2>
@@ -162,6 +158,7 @@
   </div>
 </div>
 
+<!-- 管理者：顧客一覧 -->
 <div id="page-admin-list" hidden>
   <header class="app-header">
     <div style="width: 40px;"></div>
@@ -181,6 +178,7 @@
   </main>
 </div>
 
+<!-- 顧客詳細・編集画面 -->
 <div id="page-app" hidden>
   <header class="app-header">
     <button class="back" id="app-back">‹</button>
